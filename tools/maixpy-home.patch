@@ -1,0 +1,56 @@
+--- a/scripts/maixpy_skill/launcher.py
++++ b/scripts/maixpy_skill/launcher.py
+@@ -14,7 +14,9 @@
+ 
+ 
+ def daemon_running_test_command() -> str:
+-    return " || ".join(f"pgrep -f {pattern!r} >/dev/null" for pattern in DAEMON_MATCH_PATTERNS)
++    # Anchor argv[0] so sh -c containing the fallback nohup command isn't
++    # misidentified as the launcher itself.
++    return " || ".join(f"pgrep -f '^{pattern}( |$)' >/dev/null" for pattern in DAEMON_MATCH_PATTERNS)
+ 
+ 
+ def status_command() -> str:
+@@ -34,8 +36,14 @@
+ 
+ 
+ def start_launcher_daemon_command() -> str:
++    # The native O5 UI may start launcher.service after mode exit. Having
++    # systemd own the only daemon makes that late start a no-op.
+     return (
+-        f"if test -x {LAUNCHER_DAEMON!r}; then "
++        f"if {daemon_running_test_command()}; then :; "
++        'elif test -d /run/systemd/system && command -v systemctl >/dev/null 2>&1 '
++        '&& test "$(systemctl show launcher.service -p LoadState --value)" = loaded; then '
++        'systemctl start launcher.service || { echo launcher_service=failed >&2; exit 1; }; '
++        f"elif test -x {LAUNCHER_DAEMON!r}; then "
+         f"nohup {LAUNCHER_DAEMON!r} >/tmp/launcher-daemon.log 2>&1 & "
+         f"elif test -x {LAUNCHER!r}; then "
+         f"nohup {LAUNCHER!r} daemon >/tmp/launcher-daemon.log 2>&1 & "
+--- a/scripts/maixpy_skill/runner.py
++++ b/scripts/maixpy_skill/runner.py
+@@ -28,7 +28,7 @@
+         f"cd {rdir!r} && "
+         f"export MAIXPY_SKILL_RUN_DIR={rdir!r}; "
+         f"export MAIXPY_DEBUG_IMAGES={debug_flag!r}; "
+-        f"if command -v timeout >/dev/null 2>&1; then timeout {int(timeout)} "
++        f"if command -v timeout >/dev/null 2>&1; then export MAIXPY_SKILL_TIMEOUT_SEC={int(timeout)}; timeout {int(timeout)} "
+         f"$(if command -v python3 >/dev/null 2>&1; then echo python3; else echo python; fi) {main!r}; "
+         f"else $(if command -v python3 >/dev/null 2>&1; then echo python3; else echo python; fi) {main!r}; fi"
+     )
+--- a/tests/test_launcher.py
++++ b/tests/test_launcher.py
+@@ -37,6 +37,13 @@
+         self.assertIn("&", command)
+         self.assertIn("development_mode=exited", command)
+ 
++    def test_exit_prefers_existing_daemon_then_system_service(self) -> None:
++        command = launcher.exit_command()
++        self.assertLess(command.index("pgrep"), command.index("systemctl start launcher.service"))
++        self.assertLess(command.index("systemctl start launcher.service"), command.index("nohup"))
++        self.assertIn("LoadState", command)
++        self.assertIn("launcher_service=failed >&2; exit 1", command)
++
+     def test_refresh_display_uses_display_api_not_framebuffer(self) -> None:
+         command = launcher.refresh_display_command()
+         self.assertIn("display.Display()", command)

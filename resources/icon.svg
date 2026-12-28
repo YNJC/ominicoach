@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="110" viewBox="0 0 110 110">
+<title>OmniCoach 安装助手</title>
+<desc>语音气泡里的开口扳手与核验勾，代表会听、会指导、能一步步核对安装的助手。</desc>
+<defs>
+<linearGradient id="tile" x1="0" y1="0" x2=".85" y2="1">
+<stop stop-color="#1a4a59"/><stop offset=".55" stop-color="#0d2b38"/><stop offset="1" stop-color="#071923"/>
+</linearGradient>
+<linearGradient id="rim" x1=".15" y1="0" x2=".85" y2="1">
+<stop stop-color="#8cf5d4" stop-opacity=".72"/><stop offset=".48" stop-color="#2f7180" stop-opacity=".42"/><stop offset="1" stop-color="#12313d" stop-opacity=".7"/>
+</linearGradient>
+<linearGradient id="voice" gradientUnits="userSpaceOnUse" x1="22" y1="20" x2="90" y2="92">
+<stop stop-color="#b9ffe4"/><stop offset=".52" stop-color="#6ff3ca"/><stop offset="1" stop-color="#2dd9b0"/>
+</linearGradient>
+<linearGradient id="verified" x1="0" y1="0" x2="1" y2="1">
+<stop stop-color="#ffe0a0"/><stop offset="1" stop-color="#ffac4d"/>
+</linearGradient>
+</defs>
+<rect x="1" y="1" width="108" height="108" rx="26" fill="url(#tile)" stroke="url(#rim)" stroke-width="1.6"/>
+<path d="M12 38A21 21 0 0 1 33 17H77A21 21 0 0 1 98 38V60A21 21 0 0 1 77 81H56L34.5 98.5Q30 101.5 30 97V81H33A21 21 0 0 1 12 60Z" fill="url(#voice)"/>
+<g transform="rotate(40 34 37)">
+<rect x="34" y="32.5" width="47" height="9" rx="4.5" fill="#0b2b36"/>
+<circle cx="34" cy="37" r="12" fill="#0b2b36"/>
+<rect x="18" y="33.7" width="20" height="6.6" rx="3.3" fill="url(#voice)"/>
+</g>
+<circle cx="90" cy="21" r="12.2" fill="#0b2530"/>
+<circle cx="90" cy="21" r="9.3" fill="url(#verified)"/>
+<path d="M85.6 21.1L88.7 24.2L94.4 17.9" fill="none" stroke="#12313d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

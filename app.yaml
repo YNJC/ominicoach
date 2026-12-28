@@ -1,0 +1,17 @@
+id: ominicoach
+name: ominicoach
+name[zh]: ominicoach
+version: 1.6.0
+author: OmniCoach
+icon: icon.png
+desc: Live voice coaching and step-by-step visual checks for hands-on tasks
+desc[zh]: 先确认安装计划，再逐步核对，支持轻声插话和修改要求
+files:
+  - main.py
+  - duplex.py
+  - guide.py
+  - bridge.py
+  - noise.py
+  - coach_display.py
+  - app.yaml
+  - icon.png
